@@ -1,0 +1,28 @@
+route:
+  receiver: slack
+  group_by: ["alertname", "job"]
+  group_wait: 10s
+  group_interval: 1m
+  repeat_interval: 1h
+
+receivers:
+  - name: slack
+    slack_configs:
+      - api_url: "__SLACK_WEBHOOK_URL__"
+        channel: "__SLACK_CHANNEL__"
+        send_resolved: true
+        title: '[{{ .Status | toUpper }}] {{ .CommonLabels.alertname }}'
+        text: >-
+          {{ range .Alerts }}*{{ .Annotations.summary }}*
+          {{ .Annotations.description }}
+          {{ end }}
+
+  # --- Email alternative: replace the receiver above with this one ---
+  # - name: email
+  #   email_configs:
+  #     - to: you@example.com
+  #       from: alerts@example.com
+  #       smarthost: smtp.gmail.com:587
+  #       auth_username: you@gmail.com
+  #       auth_password: <gmail-app-password>
+  #       send_resolved: true
